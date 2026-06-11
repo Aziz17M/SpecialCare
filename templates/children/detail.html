@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% block title %}{{ child }}{% endblock %}
+{% block page_title %}{{ child.first_name }} {{ child.last_name }}{% endblock %}
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+  <div class="d-flex align-items-center gap-3">
+    <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#a5b4fc,#6366f1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.1rem;flex-shrink:0;">
+      {{ child.first_name|first }}{{ child.last_name|first }}
+    </div>
+    <div>
+      <h4 class="mb-1">{{ child.first_name }} {{ child.last_name }}</h4>
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <span class="badge s-{{ child.status }}">{{ child.get_status_display }}</span>
+        <span class="badge" style="background:#f1f5f9;color:#475569;">{{ child.get_gender_display }}</span>
+        <span class="text-muted" style="font-size:.78rem;">{{ child.get_governorate_display }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    {% if request.user.is_coordinator or request.user.is_admin %}
+    <a href="{% url 'children:update' child.pk %}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-pencil me-1"></i>Modifier
+    </a>
+    {% endif %}
+    <a href="{% url 'children:list' %}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Retour
+    </a>
+  </div>
+</div>
+
+<!-- Score + Info row -->
+<div class="row g-3 mb-3">
+  <!-- Priority score card -->
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="bi bi-graph-up text-primary me-2"></i>Score de priorité
+      </div>
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div style="font-size:2.5rem;font-weight:800;
+            color:{% if child.priority_score > 80 %}#dc2626{% elif child.priority_score > 50 %}#d97706{% else %}#059669{% endif %};">
+            {{ child.priority_score|default:"—" }}
+          </div>
+          <div class="text-muted" style="font-size:.75rem;">points</div>
+        </div>
+        <div style="font-size:.8rem;">
+          <div class="d-flex justify-content-between py-1 border-bottom">
+            <span class="text-muted">Composante âge</span>
+            <strong>+{{ breakdown.age.score }}</strong>
+          </div>
+          <div class="text-muted py-1 border-bottom" style="font-size:.73rem;">{{ breakdown.age.label }}</div>
+          <div class="d-flex justify-content-between py-1 border-bottom mt-1">
+            <span class="text-muted">Besoins</span>
+            <strong>+{{ breakdown.needs.score }}</strong>
+          </div>
+          {% for d in breakdown.needs.detail %}
+          <div class="text-muted" style="font-size:.73rem;">• {{ d }}</div>
+          {% endfor %}
+          {% if breakdown.status.score != 0 %}
+          <div class="d-flex justify-content-between py-1 mt-1">
+            <span class="text-muted">Pénalité statut</span>
+            <strong class="text-danger">{{ breakdown.status.score }}</strong>
+          </div>
+          {% endif %}
+          <div class="d-flex justify-content-between pt-2 mt-1 border-top">
+            <strong>Total</strong>
+            <strong style="color:#4f46e5;">{{ breakdown.total }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info card -->
+  <div class="col-md-8">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-person-vcard me-2 text-secondary"></i>Informations</div>
+      <div class="card-body">
+        <div class="row g-3" style="font-size:.85rem;">
+          <div class="col-sm-6">
+            <div class="text-muted mb-1" style="font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Date de naissance</div>
+            <div>{{ child.date_of_birth }} <span class="text-muted">({{ child.age_in_months }} mois)</span></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted mb-1" style="font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Gouvernorat</div>
+            <div>{{ child.get_governorate_display }}</div>
+          </div>
+          <div class="col-12">
+            <div class="text-muted mb-1" style="font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Besoins identifiés</div>
+            <div>
+              {% for n in child.needs.all %}
+              <span class="badge me-1 mb-1" style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;">
+                {{ n.name }} <span style="opacity:.7;">(poids {{ n.severity_weight }})</span>
+              </span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="text-muted mb-1" style="font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Praticiens assignés</div>
+            <div>
+              {% for p in child.assigned_practitioners.all %}
+              <span class="badge me-1" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;">
+                <i class="bi bi-person-check me-1"></i>{{ p.get_full_name|default:p.username }}
+              </span>
+              {% empty %}
+              <span class="text-muted">Aucun praticien assigné</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% if child.notes %}
+          <div class="col-12">
+            <div class="text-muted mb-1" style="font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">Notes</div>
+            <div style="background:#f8fafc;border-radius:8px;padding:.6rem .875rem;font-size:.82rem;color:#475569;">{{ child.notes }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'profile' or not active_tab %}active{% endif %}" href="?tab=profile">
+      <i class="bi bi-person me-1"></i>Profil
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'sessions' %}active{% endif %}" href="?tab=sessions">
+      <i class="bi bi-calendar3 me-1"></i>Séances
+      <span class="badge ms-1" style="background:#eef2ff;color:#4f46e5;">{{ sessions|length }}</span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'plans' %}active{% endif %}" href="?tab=plans">
+      <i class="bi bi-clipboard2-check me-1"></i>Plans
+      <span class="badge ms-1" style="background:#eef2ff;color:#4f46e5;">{{ plans|length }}</span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'alerts' %}active{% endif %}" href="?tab=alerts">
+      <i class="bi bi-bell me-1"></i>Alertes
+      {% if alerts %}<span class="badge bg-danger ms-1">{{ alerts|length }}</span>{% endif %}
+    </a>
+  </li>
+  {% if can_see_audit %}
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'audit' %}active{% endif %}" href="?tab=audit">
+      <i class="bi bi-journal-text me-1"></i>Audit
+    </a>
+  </li>
+  {% endif %}
+</ul>
+
+<!-- Tab content -->
+{% if active_tab == 'sessions' %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Séances de thérapie</span>
+    <a href="{% url 'sessions:create' %}?child_id={{ child.pk }}" class="btn btn-sm btn-primary">
+      <i class="bi bi-plus me-1"></i>Nouvelle séance
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Date</th><th>Praticien</th><th>Type</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr class="ss-{{ s.status }}">
+          <td style="font-size:.83rem;">{{ s.session_date }}</td>
+          <td style="font-size:.83rem;">{{ s.practitioner.get_full_name|default:s.practitioner.username }}</td>
+          <td style="font-size:.83rem;">{{ s.session_type|default:"—" }}</td>
+          <td>
+            {% if s.status == 'MISSED' %}<span class="badge" style="background:#fef2f2;color:#dc2626;">{{ s.get_status_display }}</span>
+            {% elif s.status == 'COMPLETED' %}<span class="badge" style="background:#ecfdf5;color:#059669;">{{ s.get_status_display }}</span>
+            {% elif s.status == 'SCHEDULED' %}<span class="badge" style="background:#eff6ff;color:#2563eb;">{{ s.get_status_display }}</span>
+            {% else %}<span class="badge s-CLOSED">{{ s.get_status_display }}</span>{% endif %}
+          </td>
+          <td><a href="{% url 'sessions:detail' s.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aucune séance enregistrée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% elif active_tab == 'plans' %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Plans d'intervention</span>
+    {% if request.user.is_coordinator or request.user.is_admin %}
+    <a href="{% url 'plans:create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus me-1"></i>Nouveau plan</a>
+    {% endif %}
+  </div>
+  <ul class="list-group list-group-flush">
+    {% for plan in plans %}
+    <li class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+      <div>
+        <span class="badge me-2" style="background:#f1f5f9;color:#475569;">{{ plan.get_status_display }}</span>
+        <span style="font-size:.83rem;font-weight:500;">{{ plan.start_date }} → {{ plan.end_date }}</span>
+        <div class="text-muted" style="font-size:.75rem;">{{ plan.objectives|truncatechars:70 }}</div>
+      </div>
+      <a href="{% url 'plans:detail' plan.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-center text-muted py-4">Aucun plan d'intervention.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% elif active_tab == 'alerts' %}
+<div class="card">
+  <ul class="list-group list-group-flush">
+    {% for alert in alerts %}
+    <li class="list-group-item px-3 py-2 {% if not alert.is_read %}list-group-item-warning{% endif %}">
+      <div class="d-flex justify-content-between align-items-start">
+        <div class="d-flex gap-2">
+          <span class="badge sev-{{ alert.severity }}" style="font-size:.65rem;margin-top:2px;">{{ alert.get_severity_display }}</span>
+          <div>
+            <div style="font-size:.83rem;font-weight:600;">{{ alert.get_alert_type_display }}</div>
+            <div style="font-size:.78rem;color:#64748b;">{{ alert.message }}</div>
+            <div style="font-size:.72rem;color:#94a3b8;">{{ alert.created_at|date:"d/m/Y H:i" }}</div>
+          </div>
+        </div>
+        {% if not alert.is_read %}
+        <a href="{% url 'alerts:mark_read' alert.pk %}" class="btn btn-sm btn-outline-secondary">Lu</a>
+        {% endif %}
+      </div>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-center text-muted py-4">
+      <i class="bi bi-check-circle text-success d-block fs-3 mb-1"></i>Aucune alerte.
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% elif active_tab == 'audit' and can_see_audit %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Résultat</th><th>Raison</th></tr></thead>
+      <tbody>
+        {% for log in audit_logs %}
+        <tr>
+          <td class="text-muted" style="font-size:.75rem;">{{ log.timestamp|date:"d/m/Y H:i" }}</td>
+          <td style="font-size:.8rem;">{{ log.user.email|default:"système" }}</td>
+          <td><code style="font-size:.72rem;">{{ log.action }}</code></td>
+          <td>
+            {% if log.result == 'SUCCESS' %}<span class="badge" style="background:#ecfdf5;color:#059669;">OK</span>
+            {% else %}<span class="badge" style="background:#fef2f2;color:#dc2626;">ÉCHEC</span>{% endif %}
+          </td>
+          <td class="text-muted" style="font-size:.75rem;">{{ log.reason|default:"—"|truncatechars:60 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Aucune entrée d'audit.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% else %}
+<div class="card">
+  <div class="card-body text-muted" style="font-size:.83rem;">
+    <i class="bi bi-info-circle me-1"></i>
+    Créé le {{ child.created_at|date:"d/m/Y" }} par {{ child.created_by|default:"—" }} ·
+    Dernière mise à jour : {{ child.updated_at|date:"d/m/Y H:i" }}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

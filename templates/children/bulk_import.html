@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Import CSV{% endblock %}
+{% block page_title %}Import CSV d'enfants{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">Importer des enfants depuis un fichier CSV</div>
+      <div class="card-body">
+        <div class="alert alert-info">
+          <strong>Format attendu :</strong> CSV UTF-8 avec les colonnes :<br>
+          <code>first_name, last_name, date_of_birth (YYYY-MM-DD), gender (M/F), governorate, needs (noms séparés par virgule)</code>
+          <br><br>
+          <a href="/static/samples/malformed_children.csv" class="btn btn-sm btn-outline-info" download>
+            <i class="bi bi-download"></i> Télécharger un exemple (avec erreurs intentionnelles)
+          </a>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Fichier CSV <span class="text-danger">*</span></label>
+            <input type="file" name="csv_file" accept=".csv" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-upload"></i> Importer
+          </button>
+          <a href="{% url 'children:list' %}" class="btn btn-outline-secondary ms-2">Annuler</a>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">Règles de validation</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item small"><i class="bi bi-x-circle text-danger me-2"></i>Colonnes manquantes → fichier entier rejeté</li>
+        <li class="list-group-item small"><i class="bi bi-x-circle text-danger me-2"></i>Format de date invalide → ligne ignorée</li>
+        <li class="list-group-item small"><i class="bi bi-x-circle text-danger me-2"></i>Gouvernorat inconnu → ligne ignorée</li>
+        <li class="list-group-item small"><i class="bi bi-x-circle text-danger me-2"></i>Nom de besoin inconnu → ligne ignorée</li>
+        <li class="list-group-item small"><i class="bi bi-x-circle text-danger me-2"></i>Âge hors limites (0–18 ans) → ligne ignorée</li>
+        <li class="list-group-item small"><i class="bi bi-check-circle text-success me-2"></i>Lignes valides → importées avec statut NEW</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

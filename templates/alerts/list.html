@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Alertes{% endblock %}
+{% block page_title %}Alertes{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h4>Alertes</h4>
+  <form method="post" action="{% url 'alerts:mark_all_read' %}">
+    {% csrf_token %}
+    <button class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-check2-all me-1"></i>Tout marquer comme lu
+    </button>
+  </form>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Sévérité</label>
+        <select name="severity" class="form-select form-select-sm">
+          <option value="">Toutes</option>
+          {% for val, label in severity_choices %}
+          <option value="{{ val }}" {% if filters.severity == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Type</label>
+        <select name="type" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for val, label in type_choices %}
+          <option value="{{ val }}" {% if filters.type == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto d-flex align-items-end">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="unread" value="1" id="unread_only"
+            {% if filters.unread %}checked{% endif %}>
+          <label class="form-check-label" for="unread_only" style="font-size:.82rem;">Non lues seulement</label>
+        </div>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+      </div>
+      <div class="col-auto">
+        <a href="{% url 'alerts:list' %}" class="btn btn-sm btn-outline-secondary">Réinitialiser</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  {% for alert in alerts %}
+  <div class="d-flex align-items-start gap-3 px-4 py-3 {% if not forloop.last %}border-bottom{% endif %}"
+       style="{% if not alert.is_read %}background:#fffbeb;{% endif %}border-color:#f1f5f9;">
+    <!-- Severity indicator -->
+    <div style="margin-top:2px;">
+      {% if alert.severity == 'HIGH' %}
+        <div style="width:36px;height:36px;border-radius:10px;background:#fef2f2;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-exclamation-triangle-fill" style="color:#dc2626;"></i>
+        </div>
+      {% elif alert.severity == 'MEDIUM' %}
+        <div style="width:36px;height:36px;border-radius:10px;background:#fffbeb;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-exclamation-circle-fill" style="color:#d97706;"></i>
+        </div>
+      {% else %}
+        <div style="width:36px;height:36px;border-radius:10px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-info-circle-fill" style="color:#16a34a;"></i>
+        </div>
+      {% endif %}
+    </div>
+    <!-- Content -->
+    <div class="flex-grow-1">
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge sev-{{ alert.severity }}" style="font-size:.65rem;">{{ alert.get_severity_display }}</span>
+        <strong style="font-size:.85rem;color:#0f172a;">{{ alert.get_alert_type_display }}</strong>
+        <span class="text-muted" style="font-size:.78rem;">—</span>
+        <a href="{% url 'children:detail' alert.child.pk %}" class="text-decoration-none" style="font-size:.8rem;color:#4f46e5;">
+          {{ alert.child }}
+        </a>
+        {% if not alert.is_read %}
+        <span class="badge" style="background:#4f46e5;color:#fff;font-size:.62rem;">Nouveau</span>
+        {% endif %}
+      </div>
+      <div style="font-size:.82rem;color:#374151;">{{ alert.message }}</div>
+      <div style="font-size:.72rem;color:#94a3b8;margin-top:.25rem;">
+        <i class="bi bi-clock me-1"></i>{{ alert.created_at|date:"d/m/Y H:i" }}
+        · par {{ alert.triggered_by }}
+      </div>
+    </div>
+    <!-- Action -->
+    {% if not alert.is_read %}
+    <div>
+      <a href="{% url 'alerts:mark_read' alert.pk %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-check me-1"></i>Lu
+      </a>
+    </div>
+    {% else %}
+    <div>
+      <i class="bi bi-check2" style="color:#94a3b8;font-size:1.1rem;"></i>
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-bell-slash d-block fs-1 mb-2" style="opacity:.3;"></i>
+    Aucune alerte.
+  </div>
+  {% endfor %}
+  <div style="background:#fff;border-top:1px solid #f1f5f9;padding:.6rem 1rem;font-size:.78rem;color:#94a3b8;border-radius:0 0 12px 12px;">
+    {{ alerts|length }} alerte(s)
+  </div>
+</div>
+{% endblock %}

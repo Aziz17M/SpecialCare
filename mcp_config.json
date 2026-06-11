@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "specialcare": {
+      "command": "py",
+      "args": [
+        "-B",
+        "C:\\Users\\Aziz\\Desktop\\Django-Exam\\specialcare\\mcp_server.py"
+      ],
+      "description": "SpecialCare database — children, alerts, sessions, plans, KPIs"
+    }
+  }
+}

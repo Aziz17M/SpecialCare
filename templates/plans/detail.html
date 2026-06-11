@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Plan — {{ plan.child }}{% endblock %}
+{% block page_title %}Plan d'intervention — {{ plan.child }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h4 class="mb-1">Plan d'intervention</h4>
+    <a href="{% url 'children:detail' plan.child.pk %}" class="text-decoration-none">{{ plan.child }}</a>
+  </div>
+  <div class="d-flex gap-2">
+    {% if request.user.is_coordinator or request.user.is_admin %}
+      {% if plan.status == 'DRAFT' %}
+      <form method="post" action="{% url 'plans:validate' plan.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-success btn-sm">
+          <i class="bi bi-check-circle"></i> Valider le plan
+        </button>
+      </form>
+      {% endif %}
+    {% endif %}
+    <a href="{% url 'plans:list' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <ul class="list-group list-group-flush">
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Statut</span>
+      {% if plan.status == 'DRAFT' %}<span class="badge bg-secondary">{{ plan.get_status_display }}</span>
+      {% elif plan.status == 'VALIDATED' %}<span class="badge bg-info text-dark">{{ plan.get_status_display }}</span>
+      {% elif plan.status == 'ACTIVE' %}<span class="badge bg-success">{{ plan.get_status_display }}</span>
+      {% else %}<span class="badge bg-dark">{{ plan.get_status_display }}</span>{% endif %}
+    </li>
+    <li class="list-group-item">
+      <div class="text-muted small mb-1">Objectifs</div>
+      <div>{{ plan.objectives }}</div>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Période</span>
+      <span>{{ plan.start_date }} → {{ plan.end_date }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Créé par</span>
+      <span>{{ plan.created_by|default:"—" }}</span>
+    </li>
+    {% if plan.validated_by %}
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Validé par</span>
+      <span>{{ plan.validated_by }} — {{ plan.validated_at|date:"d/m/Y H:i" }}</span>
+    </li>
+    {% endif %}
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Séances{% endblock %}
+{% block page_title %}Séances de thérapie{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h4>Séances de thérapie</h4>
+  <a href="{% url 'sessions:create' %}" class="btn btn-sm btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Nouvelle séance
+  </a>
+</div>
+
+{% if request.user.is_coordinator or request.user.is_admin %}
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Praticien</label>
+        <select name="practitioner" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for p in practitioners %}
+          <option value="{{ p.pk }}" {% if filters.practitioner == p.pk|stringformat:"s" %}selected{% endif %}>
+            {{ p.get_full_name|default:p.username }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Statut</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+      </div>
+      <div class="col-auto">
+        <a href="{% url 'sessions:list' %}" class="btn btn-sm btn-outline-secondary">Réinitialiser</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Enfant</th>
+          {% if request.user.is_coordinator or request.user.is_admin %}<th>Praticien</th>{% endif %}
+          <th>Date</th>
+          <th>Type</th>
+          <th>Statut</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr class="ss-{{ s.status }}">
+          <td>
+            <a href="{% url 'children:detail' s.child.pk %}" class="text-decoration-none fw-semibold" style="color:#0f172a;font-size:.85rem;">
+              {{ s.child }}
+            </a>
+          </td>
+          {% if request.user.is_coordinator or request.user.is_admin %}
+          <td style="font-size:.83rem;color:#64748b;">{{ s.practitioner.get_full_name|default:s.practitioner.username }}</td>
+          {% endif %}
+          <td style="font-size:.83rem;">{{ s.session_date }}</td>
+          <td style="font-size:.83rem;color:#64748b;">{{ s.session_type|default:"—" }}</td>
+          <td>
+            {% if s.status == 'MISSED' %}<span class="badge" style="background:#fef2f2;color:#dc2626;">{{ s.get_status_display }}</span>
+            {% elif s.status == 'COMPLETED' %}<span class="badge" style="background:#ecfdf5;color:#059669;">{{ s.get_status_display }}</span>
+            {% elif s.status == 'SCHEDULED' %}<span class="badge" style="background:#eff6ff;color:#2563eb;">{{ s.get_status_display }}</span>
+            {% else %}<span class="badge s-CLOSED">{{ s.get_status_display }}</span>{% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'sessions:detail' s.pk %}" class="btn btn-sm btn-outline-primary" title="Voir"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'sessions:update' s.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier"><i class="bi bi-pencil"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center py-5 text-muted">
+            <i class="bi bi-calendar3 d-block fs-1 mb-2" style="opacity:.3;"></i>Aucune séance.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer" style="background:#fff;border-top:1px solid #f1f5f9;font-size:.78rem;color:#94a3b8;padding:.6rem 1rem;">
+    {{ sessions|length }} séance(s)
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Enfants{% endblock %}
+{% block page_title %}Enfants{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h4>Dossiers enfants</h4>
+  <div class="d-flex gap-2">
+    {% if request.user.is_coordinator or request.user.is_admin %}
+    <a href="{% url 'children:bulk_import' %}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-cloud-upload me-1"></i>Import CSV
+    </a>
+    <a href="{% url 'children:create' %}" class="btn btn-sm btn-primary">
+      <i class="bi bi-plus-lg me-1"></i>Ajouter
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label">Statut</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Gouvernorat</label>
+        <select name="governorate" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for val, label in governorate_choices %}
+          <option value="{{ val }}" {% if filters.governorate == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Besoin</label>
+        <select name="need" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for nt in need_types %}
+          <option value="{{ nt.pk }}" {% if filters.need == nt.pk|stringformat:"s" %}selected{% endif %}>{{ nt.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if request.user.is_coordinator or request.user.is_admin %}
+      <div class="col-md-2">
+        <label class="form-label">Praticien</label>
+        <select name="practitioner" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for p in practitioners %}
+          <option value="{{ p.pk }}" {% if filters.practitioner == p.pk|stringformat:"s" %}selected{% endif %}>
+            {{ p.get_full_name|default:p.username }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <div class="col-auto">
+        <button type="submit" class="btn btn-sm btn-primary">
+          <i class="bi bi-funnel me-1"></i>Filtrer
+        </button>
+      </div>
+      <div class="col-auto">
+        <a href="{% url 'children:list' %}" class="btn btn-sm btn-outline-secondary">Réinitialiser</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Âge</th>
+          <th>Gouvernorat</th>
+          <th>Besoins</th>
+          <th>Statut</th>
+          <th>Priorité</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for child in children %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#a5b4fc,#6366f1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.75rem;flex-shrink:0;">
+                {{ child.first_name|first }}{{ child.last_name|first }}
+              </div>
+              <div>
+                <a href="{% url 'children:detail' child.pk %}" class="fw-semibold text-decoration-none" style="color:#0f172a;font-size:.85rem;">
+                  {{ child.first_name }} {{ child.last_name }}
+                </a>
+                <div class="text-muted" style="font-size:.72rem;">{{ child.get_gender_display }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-muted" style="font-size:.82rem;">{{ child.age_in_months }} mois</td>
+          <td class="text-muted" style="font-size:.82rem;">{{ child.get_governorate_display }}</td>
+          <td>
+            {% for n in child.needs.all %}
+            <span class="badge me-1" style="background:#f1f5f9;color:#475569;font-size:.68rem;">{{ n.name }}</span>
+            {% endfor %}
+          </td>
+          <td><span class="badge s-{{ child.status }}">{{ child.get_status_display }}</span></td>
+          <td>
+            {% if child.priority_score %}
+              {% if child.priority_score > 80 %}
+                <span class="priority-high"><i class="bi bi-arrow-up-circle-fill me-1"></i>{{ child.priority_score }}</span>
+              {% elif child.priority_score > 50 %}
+                <span class="priority-medium"><i class="bi bi-dash-circle-fill me-1"></i>{{ child.priority_score }}</span>
+              {% else %}
+                <span class="priority-low"><i class="bi bi-arrow-down-circle-fill me-1"></i>{{ child.priority_score }}</span>
+              {% endif %}
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'children:detail' child.pk %}" class="btn btn-sm btn-outline-primary" title="Voir">
+                <i class="bi bi-eye"></i>
+              </a>
+              {% if request.user.is_coordinator or request.user.is_admin %}
+              <a href="{% url 'children:update' child.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">
+            <i class="bi bi-people d-block fs-1 mb-2" style="opacity:.3;"></i>
+            Aucun enfant trouvé.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer" style="background:#fff;border-top:1px solid #f1f5f9;font-size:.78rem;color:#94a3b8;padding:.6rem 1rem;">
+    {{ children|length }} dossier(s) affiché(s)
+  </div>
+</div>
+{% endblock %}

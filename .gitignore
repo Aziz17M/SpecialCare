@@ -1,0 +1,31 @@
+# Environment
+.env
+*.env
+
+# Database
+db.sqlite3
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.pyc
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Static collected
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Temp files
+write_dashboard_clean.py
+write_*.py

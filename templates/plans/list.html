@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Plans d'intervention{% endblock %}
+{% block page_title %}Plans d'intervention{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Plans d'intervention</h4>
+  <div class="d-flex gap-2">
+    {% if request.user.is_coordinator or request.user.is_admin %}
+    <a href="{% url 'plans:meeting' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-people-fill"></i> Réunion
+    </a>
+    <a href="{% url 'plans:create' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg"></i> Nouveau plan
+    </a>
+    {% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Enfant</th><th>Statut</th><th>Créé par</th><th>Début</th><th>Fin</th><th>Validé par</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for plan in plans %}
+        <tr>
+          <td><a href="{% url 'children:detail' plan.child.pk %}" class="text-decoration-none">{{ plan.child }}</a></td>
+          <td>
+            {% if plan.status == 'DRAFT' %}<span class="badge bg-secondary">{{ plan.get_status_display }}</span>
+            {% elif plan.status == 'VALIDATED' %}<span class="badge bg-info text-dark">{{ plan.get_status_display }}</span>
+            {% elif plan.status == 'ACTIVE' %}<span class="badge bg-success">{{ plan.get_status_display }}</span>
+            {% else %}<span class="badge bg-dark">{{ plan.get_status_display }}</span>{% endif %}
+          </td>
+          <td>{{ plan.created_by.get_full_name|default:plan.created_by.username|default:"—" }}</td>
+          <td>{{ plan.start_date }}</td>
+          <td>{{ plan.end_date }}</td>
+          <td>{{ plan.validated_by.get_full_name|default:"—" }}</td>
+          <td><a href="{% url 'plans:detail' plan.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-5">
+          <i class="bi bi-clipboard2 fs-2 d-block mb-2"></i>Aucun plan.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Séance — {{ session.child }}{% endblock %}
+{% block page_title %}Séance — {{ session.child }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Séance du {{ session.session_date }}</h4>
+  <div class="d-flex gap-2">
+    <a href="{% url 'sessions:update' session.pk %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-pencil"></i> Modifier
+    </a>
+    <a href="{% url 'sessions:list' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <ul class="list-group list-group-flush">
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Enfant</span>
+      <a href="{% url 'children:detail' session.child.pk %}">{{ session.child }}</a>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Praticien</span>
+      <span>{{ session.practitioner.get_full_name|default:session.practitioner.username }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Date</span>
+      <span>{{ session.session_date }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Type</span>
+      <span>{{ session.session_type|default:"—" }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between">
+      <span class="text-muted">Statut</span>
+      {% if session.status == 'MISSED' %}<span class="badge bg-danger">{{ session.get_status_display }}</span>
+      {% elif session.status == 'COMPLETED' %}<span class="badge bg-success">{{ session.get_status_display }}</span>
+      {% elif session.status == 'SCHEDULED' %}<span class="badge bg-primary">{{ session.get_status_display }}</span>
+      {% else %}<span class="badge bg-secondary">{{ session.get_status_display }}</span>{% endif %}
+    </li>
+    {% if session.notes %}
+    <li class="list-group-item">
+      <div class="text-muted small mb-1">Notes</div>
+      <div>{{ session.notes }}</div>
+    </li>
+    {% endif %}
+    {% if session.recommendations %}
+    <li class="list-group-item">
+      <div class="text-muted small mb-1">Recommandations</div>
+      <div>{{ session.recommendations }}</div>
+    </li>
+    {% endif %}
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h4>Vue d'ensemble</h4>
+    <div class="text-muted" style="font-size:.8rem;">Données en temps réel — SpecialCare Tunisie</div>
+  </div>
+  {% if request.user.is_coordinator or request.user.is_admin %}
+  <div class="d-flex gap-2">
+    <a href="{% url 'dashboard:export_csv' %}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </a>
+    <a href="{% url 'children:create' %}" class="btn btn-sm btn-primary">
+      <i class="bi bi-plus-lg me-1"></i>Nouvel enfant
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="kpi-label">Enfants actifs</div>
+          <div class="kpi-value text-primary mt-1">{{ kpis.active_children }}</div>
+        </div>
+        <div class="kpi-icon" style="background:#eef2ff;">
+          <i class="bi bi-people-fill text-primary"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="kpi-label">Alertes critiques</div>
+          <div class="kpi-value mt-1" style="color:#ef4444;">{{ kpis.high_alerts }}</div>
+        </div>
+        <div class="kpi-icon" style="background:#fef2f2;">
+          <i class="bi bi-exclamation-triangle-fill" style="color:#ef4444;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="kpi-label">Séances manquées ce mois</div>
+          <div class="kpi-value mt-1" style="color:#f59e0b;">{{ kpis.missed_sessions_this_month }}</div>
+        </div>
+        <div class="kpi-icon" style="background:#fffbeb;">
+          <i class="bi bi-calendar-x-fill" style="color:#f59e0b;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex align-items-start justify-content-between">
+        <div>
+          <div class="kpi-label">Plans expirant (7j)</div>
+          <div class="kpi-value mt-1" style="color:#10b981;">{{ kpis.expiring_plans }}</div>
+        </div>
+        <div class="kpi-icon" style="background:#ecfdf5;">
+          <i class="bi bi-clipboard2-x-fill" style="color:#10b981;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main content row -->
+<div class="row g-3">
+  <!-- Priority children -->
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-arrow-up-circle-fill text-danger me-2"></i>Enfants prioritaires</span>
+        <a href="{% url 'children:list' %}" class="btn btn-sm btn-outline-secondary">Voir tous</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Enfant</th>
+              <th>Gouvernorat</th>
+              <th>Statut</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for child in top_priority %}
+            <tr>
+              <td>
+                <a href="{% url 'children:detail' child.pk %}" class="text-decoration-none fw-semibold" style="color:#0f172a;">
+                  {{ child.first_name }} {{ child.last_name }}
+                </a>
+              </td>
+              <td class="text-muted">{{ child.get_governorate_display }}</td>
+              <td><span class="badge s-{{ child.status }}">{{ child.get_status_display }}</span></td>
+              <td>
+                {% if child.priority_score > 80 %}
+                  <span class="priority-high"><i class="bi bi-arrow-up"></i> {{ child.priority_score }}</span>
+                {% elif child.priority_score > 50 %}
+                  <span class="priority-medium">{{ child.priority_score }}</span>
+                {% else %}
+                  <span class="priority-low">{{ child.priority_score }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4">Aucun enfant enregistré.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent alerts -->
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-bell-fill text-warning me-2"></i>Alertes récentes</span>
+        <a href="{% url 'alerts:list' %}" class="btn btn-sm btn-outline-secondary">Toutes</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for alert in recent_alerts %}
+        <li class="list-group-item px-3 py-2" style="border-color:#f1f5f9;">
+          <div class="d-flex align-items-start gap-2">
+            <span class="badge mt-1 sev-{{ alert.severity }}" style="font-size:.65rem;">
+              {{ alert.get_severity_display }}
+            </span>
+            <div class="flex-grow-1">
+              <div class="fw-semibold" style="font-size:.8rem;color:#0f172a;">
+                {{ alert.get_alert_type_display }}
+              </div>
+              <div class="text-muted" style="font-size:.75rem;">
+                {{ alert.child }} · {{ alert.created_at|date:"d/m H:i" }}
+              </div>
+            </div>
+          </div>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-center text-muted py-4">
+          <i class="bi bi-check-circle text-success d-block fs-3 mb-1"></i>
+          Aucune alerte non lue
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Audit log -->
+{% if request.user.is_admin or request.user.is_coordinator %}
+<div class="card mt-3">
+  <div class="card-header">
+    <i class="bi bi-journal-text me-2 text-secondary"></i>Journal d'activité récent
+  </div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Résultat</th></tr>
+      </thead>
+      <tbody>
+        {% for log in audit_logs %}
+        <tr>
+          <td class="text-muted" style="font-size:.75rem;white-space:nowrap;">{{ log.timestamp|date:"d/m/Y H:i" }}</td>
+          <td style="font-size:.8rem;">{{ log.user.email|default:"système" }}</td>
+          <td><code style="font-size:.75rem;background:#f8fafc;padding:.15rem .4rem;border-radius:4px;">{{ log.action }}</code></td>
+          <td>
+            {% if log.result == 'SUCCESS' %}
+              <span class="badge" style="background:#ecfdf5;color:#059669;">OK</span>
+            {% else %}
+              <span class="badge" style="background:#fef2f2;color:#dc2626;">ÉCHEC</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">Aucune activité.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+[
+  {
+    "model": "children.needtype",
+    "pk": 1,
+    "fields": {
+      "name": "Autisme",
+      "description": "Trouble du spectre autistique",
+      "severity_weight": 3
+    }
+  },
+  {
+    "model": "children.needtype",
+    "pk": 2,
+    "fields": {
+      "name": "Dyslexie",
+      "description": "Trouble spécifique de la lecture",
+      "severity_weight": 1
+    }
+  },
+  {
+    "model": "children.needtype",
+    "pk": 3,
+    "fields": {
+      "name": "Trouble du langage",
+      "description": "Retard ou trouble du développement du langage",
+      "severity_weight": 2
+    }
+  },
+  {
+    "model": "children.needtype",
+    "pk": 4,
+    "fields": {
+      "name": "Handicap moteur",
+      "description": "Déficience motrice affectant la mobilité",
+      "severity_weight": 3
+    }
+  },
+  {
+    "model": "children.needtype",
+    "pk": 5,
+    "fields": {
+      "name": "TDAH",
+      "description": "Trouble déficit de l'attention avec ou sans hyperactivité",
+      "severity_weight": 2
+    }
+  }
+]

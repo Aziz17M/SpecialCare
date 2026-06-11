@@ -1,0 +1,7 @@
+Django==4.2.13
+djangorestframework==3.14.0
+graphene-django==3.2.3
+mcp>=1.27.0
+psycopg2-binary==2.9.12
+python-decouple==3.8
+pytz==2026.2
